@@ -134,6 +134,23 @@ async def delete_expense(id: int):
         await c.commit()
         return {"status": "ok", "deleted_rows": cur.rowcount}
 
+@mcp.tool
+async def total_expenses(start_date: str | None = None, end_date: str | None = None):
+    """Return the total amount spent. Optionally filter by start_date and end_date (YYYY-MM-DD)."""
+    query = "SELECT COALESCE(SUM(amount), 0) FROM expenses WHERE 1=1"
+    params = []
+    if start_date:
+        query += " AND date >= ?"
+        params.append(start_date)
+    if end_date:
+        query += " AND date <= ?"
+        params.append(end_date)
+
+    async with aiosqlite.connect(DB_PATH) as c:
+        cur = await c.execute(query, params)
+        row = await cur.fetchone()
+        return {"total": row[0]}
+
 # --------------------- end of mcp tools -----------------------------------
 
 # --------------------------------- mcp resources -------------------------
