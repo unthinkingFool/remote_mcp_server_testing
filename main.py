@@ -2,7 +2,15 @@ from fastmcp import FastMCP
 import os
 import sqlite3
 
-DB_PATH=os.path.join(os.path.dirname(__file__),"expenses.db")
+import tempfile
+
+# DB_PATH=os.path.join(os.path.dirname(__file__),"expenses.db")
+DB_PATH = os.environ.get(
+    "DB_PATH",
+    os.path.join(tempfile.gettempdir(), "expenses.db"),
+)
+
+
 CATEGORY_PATH=os.path.join(os.path.dirname(__file__),"categories.json")
 
 mcp=FastMCP("ExpenseTracker")
